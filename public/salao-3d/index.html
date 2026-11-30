@@ -248,6 +248,7 @@ button { font-family: inherit; color: inherit; }
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/fx.js"></script>
 <script>
 function fzBoot() {
   'use strict';
@@ -323,6 +324,41 @@ function fzBoot() {
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
     s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+  }
+  /* almofada estofada com volume e capitonê (tufts = pontos [x, z] dos botões) */
+  function tuftGrid(w, d, nx, nz) {
+    var pts = [];
+    for (var j = 0; j < nz; j++) { var n = nx - (j % 2); for (var i = 0; i < n; i++) pts.push([((i + 0.5) / nx - 0.5 + (j % 2 ? 0.5 / nx : 0)) * w * 0.84, ((j + 0.5) / nz - 0.5) * d * 0.8]); }
+    return pts;
+  }
+  function pillow(w, d, h, tufts, seg) {
+    seg = seg || 24;
+    var g = new T.BoxGeometry(w, h, d, seg, 3, seg), p = g.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = x / (w / 2), ny = y / (h / 2), nz = z / (d / 2);
+      var bul = (1 - Math.pow(Math.abs(nx), 4)) * (1 - Math.pow(Math.abs(nz), 4));
+      var shrink = 1 - 0.08 * ny * ny;
+      x *= shrink; z *= shrink;
+      y = ny * (h / 2) * (0.5 + 0.5 * bul) + (ny > 0 ? h * 0.2 * bul : 0);
+      if (tufts && ny > 0.3) tufts.forEach(function (t) { var dd = (x - t[0]) * (x - t[0]) + (z - t[1]) * (z - t[1]); y -= h * 0.3 * Math.exp(-dd / 0.0009); });
+      p.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  /* mapa de relevo (normal map) gerado a partir da própria textura: dá profundidade a madeira, tecido, pedra e reboco */
+  function normalMapFrom(tex, strength, size) {
+    var src = tex.image, w = Math.min(size || 512, src.width), h = Math.max(4, Math.round(w * src.height / src.width));
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h);
+    var d = g.getImageData(0, 0, w, h).data, out = g.createImageData(w, h), o = out.data, Hh = new Float32Array(w * h);
+    for (var i = 0; i < w * h; i++) Hh[i] = (d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114) / 255;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var xl = (x - 1 + w) % w, xr = (x + 1) % w, yu = (y - 1 + h) % h, yd = (y + 1) % h;
+      var dx = (Hh[y * w + xr] - Hh[y * w + xl]) * strength, dy = (Hh[yd * w + x] - Hh[yu * w + x]) * strength;
+      var len = Math.sqrt(dx * dx + dy * dy + 1), k = (y * w + x) * 4;
+      o[k] = (-dx / len * 0.5 + 0.5) * 255; o[k + 1] = (dy / len * 0.5 + 0.5) * 255; o[k + 2] = (1 / len * 0.5 + 0.5) * 255; o[k + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+    var t = new T.CanvasTexture(c); t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.anisotropy = tex.anisotropy; return t;
   }
   function cushion(w, h, d) {
     var g = new T.ExtrudeGeometry(rrectShape(w - 0.04, h - 0.04, 0.05), { depth: d, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 6 });
@@ -553,6 +589,11 @@ function fzBoot() {
     ice: Std(0xeef6ff, 0.12, 0, { transparent: true, opacity: 0.55, depthWrite: false, envMapIntensity: 1.8 }),
     darkGlass: Std(0xffffff, 0.12, 0.1, { envMapIntensity: 1.8 })
   };
+  var FLOORS_N = { parquet: normalMapFrom(FLOORS.parquet, 3), planks: normalMapFrom(FLOORS.planks, 3), flag: normalMapFrom(FLOORS.flag, 5), checker: normalMapFrom(FLOORS.checker, 0.5) };
+  var WALLS_N = { damask: normalMapFrom(WALLS.damask, 1.4), stone: normalMapFrom(WALLS.stone, 6), retro: normalMapFrom(WALLS.retro, 1), plaster: normalMapFrom(WALLS.plaster, 4) };
+  var woodN = normalMapFrom(woodTex, 2.5), linenN = normalMapFrom(linenTex, 3, 256), leatherN = normalMapFrom(leatherTex, 3.5, 256), wainN = normalMapFrom(wainTex, 3), plasterN = normalMapFrom(plasterTex, 3, 256);
+  [[mats.wall, WALLS_N.damask], [mats.floor, FLOORS_N.parquet], [mats.wain, wainN], [mats.ceil, plasterN], [mats.beam, woodN], [mats.cloth, linenN], [mats.chairWood, woodN], [mats.barWood, woodN], [mats.uphol, leatherN]].forEach(function (a) { a[0].normalMap = a[1]; a[0].normalScale = new T.Vector2(1, 1); });
+  mats.uphol.normalScale.set(0.6, 0.6); mats.cloth.normalScale.set(0.5, 0.5);
   function liquid(c, o) { return Std(c, 0.08, 0, Object.assign({ envMapIntensity: 1.5 }, o || {})); }
 
   /* =========================================================
@@ -567,7 +608,25 @@ function fzBoot() {
   scene.add(keyLight); scene.add(keyLight.target);
 
   var pmrem = new T.PMREMGenerator(renderer), envRT = null;
+  /* reflexos reais: HDRI de interior (Poly Haven, CC0) */
+  var hdrEnv = null;
+  if (T.EXRLoader && window.fflate) {
+    try {
+      new T.EXRLoader().setDataType(T.HalfFloatType).load('vendor/ambiente.exr', function (tx) {
+        var rt = pmrem.fromEquirectangular(tx); tx.dispose(); hdrEnv = rt.texture; scene.environment = hdrEnv; applyEnvIntensity(curTheme);
+      });
+    } catch (e) { /* segue com o reflexo gerado */ }
+  }
+  /* intensidade do reflexo/luz ambiente do HDRI por tema (temas noturnos ficam mais escuros) */
+  function applyEnvIntensity(k) {
+    var f = (THEMES[k] && THEMES[k].envI) || 0.5, seen = new Set();
+    scene.traverse(function (o) {
+      var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      ms.forEach(function (m) { if (!m || seen.has(m) || m.envMapIntensity === undefined) return; seen.add(m); if (m.userData.baseEnvI === undefined) m.userData.baseEnvI = m.envMapIntensity; m.envMapIntensity = m.userData.baseEnvI * (hdrEnv ? f : 1); });
+    });
+  }
   function buildEnv(th) {
+    if (hdrEnv) { scene.environment = hdrEnv; return; }
     var es = new T.Scene();
     var wallC = new T.Color(th.envWall).multiplyScalar(0.55);
     es.add(new T.Mesh(new T.BoxGeometry(W, H, D), new T.MeshBasicMaterial({ color: wallC, side: T.BackSide })));
@@ -761,29 +820,53 @@ function fzBoot() {
   var blobs = inst(new T.PlaneGeometry(2.3, 2.3), new T.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }), tableM, [M(0, 0.006, 0, 0, -Math.PI / 2)]);
   blobs.renderOrder = -1;
 
-  /* cadeira estofada */
-  var chairParts = (function () {
-    var leg = new T.CylinderGeometry(0.016, 0.022, 0.44, 10);
-    var post = new T.CylinderGeometry(0.016, 0.02, 0.56, 10);
-    var apron = new T.BoxGeometry(0.44, 0.06, 0.42);
-    var seat = cushion(0.46, 0.44, 0.05); seat.rotateX(-Math.PI / 2);
-    var back = cushion(0.36, 0.36, 0.035);
-    var rail = new T.CylinderGeometry(0.022, 0.022, 0.46, 10); rail.rotateZ(Math.PI / 2);
-    return { leg: leg, post: post, apron: apron, seat: seat, back: back, rail: rail };
-  })();
+  /* cadeira medalhão: pernas torneadas, assento e encosto oval capitonê */
   var C0 = 1.0;
-  inst(chairParts.leg, mats.chairWood, seatM, [M(-0.19, 0.22, C0 - 0.18), M(0.19, 0.22, C0 - 0.18)], room, { cast: true });
-  inst(chairParts.post, mats.chairWood, seatM, [M(-0.19, 0.28, C0 + 0.19, 0, -0.06), M(0.19, 0.28, C0 + 0.19, 0, -0.06), M(-0.19, 0.8, C0 + 0.22, 0, 0.12, 0, 1, 0.9, 1), M(0.19, 0.8, C0 + 0.22, 0, 0.12, 0, 1, 0.9, 1)], room, { cast: true });
-  inst(chairParts.apron, mats.chairWood, seatM, [M(0, 0.43, C0)], room, { cast: true });
-  inst(chairParts.seat, mats.uphol, seatM, [M(0, 0.465, C0)], room, { cast: true, recv: true });
-  inst(chairParts.back, mats.uphol, seatM, [M(0, 0.76, C0 + 0.235, 0, -0.12)], room, { cast: true, recv: true });
-  inst(chairParts.rail, mats.chairWood, seatM, [M(0, 1.03, C0 + 0.265)], room, { cast: true });
+  (function () {
+    var legG = lathe([[0.0, 0], [0.013, 0], [0.015, 0.02], [0.012, 0.05], [0.016, 0.14], [0.02, 0.25], [0.025, 0.29], [0.018, 0.32], [0.023, 0.35], [0.023, 0.43], [0, 0.43]], 12);
+    function backLeg(sx) {
+      var c = new T.CatmullRomCurve3([new T.Vector3(sx * 0.19, 0, 0.2), new T.Vector3(sx * 0.19, 0.22, 0.175), new T.Vector3(sx * 0.19, 0.44, 0.18), new T.Vector3(sx * 0.18, 0.62, 0.22), new T.Vector3(sx * 0.165, 0.78, 0.245)]);
+      return new T.TubeGeometry(c, 24, 0.016, 8, false);
+    }
+    var oval = new T.TorusGeometry(0.17, 0.015, 8, 48); oval.scale(1, 1.3, 1);
+    var panel = new T.SphereGeometry(0.162, 32, 24); panel.scale(1, 1.3, 0.2);
+    var tufB = [[0, 0.11], [-0.07, 0.04], [0.07, 0.04], [0, -0.03], [-0.07, -0.1], [0.07, -0.1]];
+    var bp = panel.attributes.position;
+    for (var i = 0; i < bp.count; i++) { var x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i); if (z < 0) { tufB.forEach(function (t) { var dd = (x - t[0]) * (x - t[0]) + (y - t[1]) * (y - t[1]); z += 0.011 * Math.exp(-dd / 0.0007); }); bp.setZ(i, z); } }
+    panel.computeVertexNormals();
+    var seatT = tuftGrid(0.46, 0.44, 3, 3);
+    var seatG = pillow(0.46, 0.44, 0.075, seatT);
+    var rail = new T.ExtrudeGeometry(rrectShape(0.48, 0.46, 0.06), { depth: 0.065, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 6 }); rail.rotateX(Math.PI / 2);
+    var crest = new T.TorusGeometry(0.045, 0.011, 6, 18, Math.PI);
+    inst(legG, mats.chairWood, seatM, [M(-0.19, 0, C0 - 0.19), M(0.19, 0, C0 - 0.19)], room, { cast: true });
+    inst(backLeg(-1), mats.chairWood, seatM, [M(0, 0, C0)], room, { cast: true });
+    inst(backLeg(1), mats.chairWood, seatM, [M(0, 0, C0)], room, { cast: true });
+    inst(rail, mats.chairWood, seatM, [M(0, 0.44, C0)], room, { cast: true });
+    inst(seatG, mats.uphol, seatM, [M(0, 0.478, C0 - 0.005)], room, { cast: true, recv: true });
+    var backM = M(0, 0.86, C0 + 0.25, 0, -0.14);
+    inst(oval, mats.chairWood, seatM, [backM], room, { cast: true });
+    inst(panel, mats.uphol, seatM, [backM], room, { cast: true, recv: true });
+    inst(crest, mats.chairWood, seatM, [backM.clone().multiply(M(0, 0.228, 0))], room);
+    var btn = new T.SphereGeometry(0.0065, 8, 6), bl = [];
+    seatT.forEach(function (t) { bl.push(M(t[0], 0.478 + 0.024, C0 - 0.005 + t[1])); });
+    tufB.forEach(function (t) { bl.push(backM.clone().multiply(M(t[0], t[1], -0.021))); });
+    inst(btn, mats.uphol, seatM, bl, room);
+    var chairBlob = new T.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.5 });
+    inst(new T.PlaneGeometry(0.8, 0.8), chairBlob, seatM, [M(0, 0.007, C0, 0, -Math.PI / 2)]).renderOrder = -1;
+  })();
 
   /* louça e talheres */
   var chargerG = lathe([[0, 0], [0.15, 0], [0.158, 0.006], [0.155, 0.011], [0.14, 0.008], [0, 0.006]], 40);
   var plateG = lathe([[0, 0], [0.06, 0], [0.066, 0.005], [0.115, 0.014], [0.122, 0.018], [0.118, 0.019], [0.06, 0.009], [0, 0.009]], 40);
   var napkinG = new T.BoxGeometry(0.17, 0.01, 0.1); napkinG.translate(0, 0.005, 0);
-  var forkG = new T.BoxGeometry(0.016, 0.005, 0.19), knifeG = new T.BoxGeometry(0.014, 0.005, 0.21);
+  var forkS = new T.Shape(), tine = [[-0.011, -0.0075], [-0.0045, 0.0015], [0.0015, 0.0045], [0.0075, 0.011]];
+  forkS.moveTo(-0.0065, 0); forkS.lineTo(0.0065, 0); forkS.quadraticCurveTo(0.004, 0.06, 0.0035, 0.11); forkS.quadraticCurveTo(0.011, 0.12, 0.011, 0.14);
+  for (var ti = 3; ti >= 0; ti--) { forkS.lineTo(tine[ti][1], 0.195); forkS.lineTo(tine[ti][0], 0.195); if (ti > 0) forkS.lineTo(tine[ti][0], 0.15); }
+  forkS.quadraticCurveTo(-0.011, 0.12, -0.0035, 0.11); forkS.quadraticCurveTo(-0.004, 0.06, -0.0065, 0); forkS.closePath();
+  var knifeS = new T.Shape();
+  knifeS.moveTo(-0.0065, 0); knifeS.lineTo(0.0065, 0); knifeS.lineTo(0.006, 0.1); knifeS.lineTo(0.009, 0.106); knifeS.quadraticCurveTo(0.0095, 0.2, 0.0, 0.215); knifeS.lineTo(-0.006, 0.2); knifeS.lineTo(-0.006, 0.106); knifeS.lineTo(-0.0055, 0.1); knifeS.closePath();
+  function flatware(shape, len) { var gq = new T.ExtrudeGeometry(shape, { depth: 0.0022, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1, curveSegments: 6 }); gq.rotateX(-Math.PI / 2); gq.translate(0, 0, len / 2); return gq; }
+  var forkG = flatware(forkS, 0.195), knifeG = flatware(knifeS, 0.215);
   inst(chargerG, mats.metal, seatM, [M(0, 0.778, 0.52)], room, { recv: true });
   inst(plateG, mats.porcelain, seatM, [M(0, 0.785, 0.52)], room, { cast: true, recv: true });
   var napkins = inst(napkinG, Std(0xf6f1e8, 0.9, 0, { map: linenTex }), seatM, [M(0, 0.805, 0.52, 0.5, 0, 0)], room, { cast: true });
@@ -1592,21 +1675,50 @@ function fzBoot() {
     for (var c2 = 0; c2 < 14; c2++) { var a2 = 0.25 + c2 / 13 * (Math.PI - 0.5), cx = Math.cos(a2) * archR, cy = archY + Math.sin(a2) * archR - 0.08, len = rnd(0.35, 0.7);
       for (var k = 0; k < 12; k++) { var f = k / 12; wd.push(M(cx + rnd(-0.03, 0.03), cy - f * len, archZ + 0.05 + rnd(-0.03, 0.03), 0, 0, 0, 1 - f * 0.5)); wc.push(lil[k % 3]); } }
     inst(new T.IcosahedronGeometry(0.032, 0), Std(0xffffff, 0.75), [I], wd, g, { colors: function (k) { return wc[k]; } });
-    /* poltrona de veludo */
-    var velvet = Std(0x5f7fb8, 0.9, 0, { map: leatherTex });
+    /* poltrona bergère: pés curvos dourados, assento e encosto capitonê, braços rolados */
+    var velvet = Std(0x5f7fb8, 0.88, 0, { map: leatherTex, normalMap: leatherN, normalScale: new T.Vector2(0.6, 0.6) });
+    var velvet2 = velvet.clone(); velvet2.side = T.DoubleSide;
+    var frameM = Std(0xf1e6d2, 0.42, 0, { map: woodTex, normalMap: woodN });
     var chair = new T.Group(); chair.position.set(0, 0, 0.8); g.add(chair);
-    add(new T.Mesh(new T.BoxGeometry(0.9, 0.34, 0.68), velvet), chair, 0, 0.27, 0);
-    var seatC = cushion(0.86, 0.64, 0.1); seatC.rotateX(-Math.PI / 2); add(new T.Mesh(seatC, velvet), chair, 0, 0.47, 0.02);
-    var bs = new T.Shape(); bs.moveTo(-0.45, 0); bs.lineTo(-0.45, 0.62); bs.bezierCurveTo(-0.45, 1.02, 0.45, 1.02, 0.45, 0.62); bs.lineTo(0.45, 0);
-    var backG = new T.ExtrudeGeometry(bs, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 });
-    add(new T.Mesh(backG, velvet), chair, 0, 0.44, -0.36);
-    var trim = new T.Mesh(new T.TorusGeometry(0.45, 0.018, 6, 30, Math.PI), mats.gold); trim.scale.y = 0.68; add(trim, chair, 0, 1.06, -0.2, 0, 0, 0);
-    [-0.5, 0.5].forEach(function (x) {
-      add(new T.Mesh(new T.BoxGeometry(0.12, 0.3, 0.66), velvet), chair, x, 0.6, 0);
-      var cap = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.66, 14), velvet); cap.rotation.x = Math.PI / 2; add(cap, chair, x, 0.76, 0, Math.PI / 2);
-      add(new T.Mesh(new T.SphereGeometry(0.075, 12, 10), mats.gold), chair, x, 0.76, 0.34);
+    var sT = tuftGrid(0.78, 0.6, 4, 3);
+    add(new T.Mesh(pillow(0.8, 0.62, 0.14, sT), velvet), chair, 0, 0.5, 0.03);
+    var sbtn = []; sT.forEach(function (t) { sbtn.push(M(t[0], 0.5 + 0.045, 0.03 + t[1])); });
+    inst(new T.SphereGeometry(0.009, 8, 6), velvet, [I], sbtn, chair);
+    var base = new T.ExtrudeGeometry(rrectShape(0.9, 0.72, 0.09), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }); base.rotateX(Math.PI / 2);
+    add(new T.Mesh(base, frameM), chair, 0, 0.46, 0);
+    add(new T.Mesh(new T.BoxGeometry(0.8, 0.016, 0.016), mats.gold), chair, 0, 0.4, 0.37);
+    [[-0.38, -0.27], [0.38, -0.27], [-0.38, 0.27], [0.38, 0.27]].forEach(function (p) {
+      var sx = p[0] > 0 ? 1 : -1, sz = p[1] > 0 ? 1 : -1;
+      var c = new T.CatmullRomCurve3([new T.Vector3(0, 0.34, 0), new T.Vector3(sx * 0.035, 0.24, sz * 0.035), new T.Vector3(-sx * 0.005, 0.12, -sz * 0.005), new T.Vector3(sx * 0.03, 0.02, sz * 0.045)]);
+      add(new T.Mesh(new T.TubeGeometry(c, 20, 0.024, 10, false), mats.gold), chair, p[0], 0, p[1]);
+      add(new T.Mesh(new T.SphereGeometry(0.03, 12, 10), mats.gold), chair, p[0] + sx * 0.03, 0.022, p[1] + sz * 0.045);
     });
-    [[-0.38, -0.28], [0.38, -0.28], [-0.38, 0.28], [0.38, 0.28]].forEach(function (p) { add(new T.Mesh(lathe([[0.03, 0], [0.04, 0.03], [0.025, 0.1]], 10), mats.gold), chair, p[0], 0, p[1]); });
+    var bw = 0.84, bh = 0.8, bseg = 36, backG = new T.PlaneGeometry(1, 1, bseg, bseg), bpp = backG.attributes.position, bT = [];
+    for (var r2 = 0; r2 < 3; r2++) { var n2 = 4 - (r2 % 2); for (var c2 = 0; c2 < n2; c2++) bT.push([(c2 - (n2 - 1) / 2) * 0.17, 0.2 + r2 * 0.19]); }
+    function topY(u) { return bh * (0.76 + 0.24 * Math.sin(Math.PI * u)); }
+    for (var i = 0; i < bpp.count; i++) {
+      var u = bpp.getX(i) + 0.5, v = bpp.getY(i) + 0.5, x = (u - 0.5) * bw, y = v * topY(u);
+      var z = 0.075 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.min(1, v * 1.04));
+      bT.forEach(function (t) { var dd = (x - t[0]) * (x - t[0]) + (y - t[1]) * (y - t[1]); z -= 0.026 * Math.exp(-dd / 0.0011); });
+      bpp.setXYZ(i, x, y, z);
+    }
+    backG.computeVertexNormals();
+    var backGrp = new T.Group(); backGrp.position.set(0, 0.52, -0.3); backGrp.rotation.x = -0.12; chair.add(backGrp);
+    add(new T.Mesh(backG, velvet2), backGrp, 0, 0, 0);
+    var outl = [], shp = new T.Shape();
+    for (var k = 0; k <= 48; k++) { var uu = k / 48; outl.push(new T.Vector3((uu - 0.5) * bw, topY(uu), 0)); }
+    shp.moveTo(-bw / 2, 0); outl.forEach(function (v3) { shp.lineTo(v3.x, v3.y); }); shp.lineTo(bw / 2, 0); shp.closePath();
+    var pts = [new T.Vector3(-bw / 2, 0, 0)].concat(outl, [new T.Vector3(bw / 2, 0, 0)]);
+    add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 120, 0.022, 8, false), mats.gold), backGrp, 0, 0, 0);
+    add(new T.Mesh(new T.ExtrudeGeometry(shp, { depth: 0.035, bevelEnabled: false, curveSegments: 4 }), frameM), backGrp, 0, 0, -0.04);
+    add(new T.Mesh(new T.SphereGeometry(0.04, 12, 10), mats.gold), backGrp, 0, bh + 0.02, 0);
+    [-1, 1].forEach(function (s2) {
+      var c3 = new T.CatmullRomCurve3([new T.Vector3(s2 * 0.42, 0.66, -0.26), new T.Vector3(s2 * 0.45, 0.7, -0.05), new T.Vector3(s2 * 0.45, 0.68, 0.2), new T.Vector3(s2 * 0.44, 0.63, 0.3)]);
+      add(new T.Mesh(new T.TubeGeometry(c3, 24, 0.055, 14, false), velvet), chair, 0, 0, 0);
+      add(new T.Mesh(new T.SphereGeometry(0.056, 14, 12), velvet), chair, s2 * 0.44, 0.63, 0.3);
+      add(new T.Mesh(new T.BoxGeometry(0.07, 0.18, 0.5), velvet), chair, s2 * 0.43, 0.56, 0.0);
+      add(new T.Mesh(new T.TorusGeometry(0.05, 0.008, 6, 20), mats.gold), chair, s2 * 0.475, 0.63, 0.3, 0, Math.PI / 2);
+    });
     /* moldura dourada vazia para posar */
     var fr = new T.Group(); fr.position.set(-1.45, 0, 1.0); fr.rotation.y = 0.5; g.add(fr);
     var fw2 = 1.0, fh2 = 1.35, ft = 0.1;
@@ -1704,10 +1816,10 @@ function fzBoot() {
       });
       speckle(c, w, h, 3000, 0.08);
     }, true);
-    var fab = Std(0xffffff, 0.95, 0, { map: plaid });
+    var fab = Std(0xffffff, 0.95, 0, { map: plaid, normalMap: normalMapFrom(plaid, 2, 256), normalScale: new T.Vector2(0.6, 0.6) });
     var sofa = new T.Group(); sofa.position.set(0, 0, 0.62); g.add(sofa);
     add(new T.Mesh(new T.BoxGeometry(2.1, 0.32, 0.86), fab), sofa, 0, 0.26, 0);
-    [-0.5, 0.5].forEach(function (x) { var c = cushion(1.0, 0.78, 0.14); c.rotateX(-Math.PI / 2); add(new T.Mesh(c, fab), sofa, x, 0.5, 0.04); var bc = cushion(0.98, 0.5, 0.18); add(new T.Mesh(bc, fab), sofa, x, 0.84, -0.3, -0.18); });
+    [-0.5, 0.5].forEach(function (x) { add(new T.Mesh(pillow(1.0, 0.78, 0.15), fab), sofa, x, 0.5, 0.04); var bc = pillow(0.98, 0.5, 0.18, tuftGrid(0.98, 0.5, 3, 2)); bc.rotateX(Math.PI / 2); add(new T.Mesh(bc, fab), sofa, x, 0.86, -0.27, -0.16); });
     add(new T.Mesh(new T.BoxGeometry(2.1, 0.7, 0.2), fab), sofa, 0, 0.6, -0.36);
     [-1.12, 1.12].forEach(function (x) { add(new T.Mesh(new T.BoxGeometry(0.24, 0.6, 0.86), fab), sofa, x, 0.4, 0); var top = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 0.86, 16), fab); add(top, sofa, x, 0.7, 0, Math.PI / 2); });
     [[-0.95, -0.35], [0.95, -0.35], [-0.95, 0.35], [0.95, 0.35]].forEach(function (p) { add(new T.Mesh(new T.CylinderGeometry(0.025, 0.02, 0.1, 8), mats.dark), sofa, p[0], 0.05, p[1]); });
@@ -2035,19 +2147,19 @@ function fzBoot() {
      temas
      ========================================================= */
   var THEMES = {
-    bridgerton: { name: 'Bridgerton', tag: 'Salão de baile com glicínias, lustres de cristal e luz de vela.', drink: 'Espumante rosé servido em taça flute, com rosas e velas de castiçal dourado no centro da mesa.',
+    bridgerton: { name: 'Bridgerton', envI: 0.35, tag: 'Salão de baile com glicínias, lustres de cristal e luz de vela.', drink: 'Espumante rosé servido em taça flute, com rosas e velas de castiçal dourado no centro da mesa.',
       wallTex: 'damask', wall: 0xffffff, wain: 0xf6dfe2, cloth: 0xfdf7f4, curtain: 0xa7737f, accent: 0xe9c3cc, ceil: 0xf5eee8, floorTex: 'parquet', floor: 0xffffff, floorRough: 0.35,
       chairWood: 0xf4ead8, uphol: 0x9fb4d6, upholRough: 0.85, barWood: 0xefe6d6, metal: 0xd4a94d, view: 'dusk', envWall: 0xb9c6e0, envFloor: 0xc9a275,
       hemi: [0xffe6c8, 0x6a4a3a, 0.32], lamp: [0xffd59a, 1.3], key: 1.25, exposure: 0.74, win: 0xffd8b0, bg: 0x1b1210, c1: 0x9db7de, c2: 0xe8b4bc, ink: '#3B1C13', css: '#D4A94D', dot: 'linear-gradient(135deg,#9DB7DE,#E8B4BC)', props: ['wisteria', 'bridger'] },
-    harry: { name: 'Harry Potter', tag: 'Salão de pedra com velas flutuantes, madeira escura e veludo bordô.', drink: 'Caneca de estanho com bebida cremosa de caramelo e espuma, candelabro de três velas e pão rústico na mesa.',
+    harry: { name: 'Harry Potter', envI: 0.2, tag: 'Salão de pedra com velas flutuantes, madeira escura e veludo bordô.', drink: 'Caneca de estanho com bebida cremosa de caramelo e espuma, candelabro de três velas e pão rústico na mesa.',
       wallTex: 'stone', wall: 0xffffff, wain: 0x5a3626, cloth: 0x2e050a, curtain: 0x3a0a12, accent: 0xddaa44, ceil: 0x4a3a30, floorTex: 'flag', floor: 0xffffff, floorRough: 0.7,
       chairWood: 0x5a3a28, uphol: 0x2a050a, upholRough: 0.9, barWood: 0x5a3626, metal: 0xb99a5c, view: 'night', envWall: 0x5a4a40, envFloor: 0x3a3028,
       hemi: [0xffc98a, 0x3a2418, 0.25], lamp: [0xffb862, 1.2], key: 0.9, exposure: 1.0, win: 0x3a4a80, bg: 0x120b09, c1: 0x7e1d2e, c2: 0xddaa44, ink: '#FFF8F4', css: '#DDAA44', dot: 'linear-gradient(135deg,#7E1D2E,#DDAA44)', props: ['candles'] },
-    stranger: { name: 'Stranger Things', tag: 'Lanchonete anos 80: piso xadrez, papel de parede retrô e luzes de Natal piscando.', drink: 'Milkshake de morango com chantilly e cereja no copo de lanchonete, com ketchup, mostarda e porta-guardanapo cromado.',
+    stranger: { name: 'Stranger Things', envI: 0.25, tag: 'Lanchonete anos 80: piso xadrez, papel de parede retrô e luzes de Natal piscando.', drink: 'Milkshake de morango com chantilly e cereja no copo de lanchonete, com ketchup, mostarda e porta-guardanapo cromado.',
       wallTex: 'retro', wall: 0xffffff, wain: 0x8a5a3a, cloth: 0x5a060c, curtain: 0x6a4026, accent: 0xf2f2f2, ceil: 0x2a2838, floorTex: 'checker', floor: 0xffffff, floorRough: 0.22,
       chairWood: 0xc8ccd2, uphol: 0x6a0810, upholRough: 0.35, barWood: 0x8a5a3a, metal: 0xdfe3e8, view: 'woods', envWall: 0x3a3a60, envFloor: 0x888080,
       hemi: [0xb0a8ff, 0x28202c, 0.22], lamp: [0xffa080, 0.9], key: 0.8, exposure: 0.95, win: 0x303a70, bg: 0x0a0a1c, c1: 0xa41120, c2: 0x1a1b3e, ink: '#FFF8F4', css: '#E0262F', dot: 'linear-gradient(135deg,#A41120,#1A1B3E)', props: ['bulbs'] },
-    ghibli: { name: 'Estúdio Ghibli', tag: 'Casa de campo em dia de verão: madeira clara, plantas por todo lado e poeira dourada no ar.', drink: 'Chá quente em xícara de porcelana com friso azul, bule de cerâmica e vasinho de folhas no centro.',
+    ghibli: { name: 'Estúdio Ghibli', envI: 0.45, tag: 'Casa de campo em dia de verão: madeira clara, plantas por todo lado e poeira dourada no ar.', drink: 'Chá quente em xícara de porcelana com friso azul, bule de cerâmica e vasinho de folhas no centro.',
       wallTex: 'plaster', wall: 0xffffff, wain: 0x7aa984, cloth: 0xfff4da, curtain: 0x8fb89a, accent: 0xf2d679, ceil: 0xf2f0e2, floorTex: 'planks', floor: 0xfff2e0, floorRough: 0.55,
       chairWood: 0xc79a68, uphol: 0xe8d6a8, upholRough: 0.9, barWood: 0xb88a5c, metal: 0xc9a564, view: 'day', envWall: 0xdfe6c8, envFloor: 0xd8b57e,
       hemi: [0xfff6d0, 0x8a9a70, 0.45], lamp: [0xfff0c0, 1.0], key: 1.1, exposure: 0.85, win: 0xdff2ff, bg: 0x1a2118, c1: 0x5fa37a, c2: 0xf2d679, ink: '#231510', css: '#F2D679', dot: 'linear-gradient(135deg,#5FA37A,#F2D679)', props: ['plants'] }
@@ -2055,8 +2167,8 @@ function fzBoot() {
   var curTheme = 'bridgerton';
   function applyTheme(k) {
     var th = THEMES[k]; curTheme = k;
-    mats.wall.map = WALLS[th.wallTex]; mats.wall.needsUpdate = true; mats.wall.color.setHex(th.wall);
-    mats.floor.map = FLOORS[th.floorTex]; mats.floor.needsUpdate = true; mats.floor.color.setHex(th.floor); mats.floor.roughness = th.floorRough;
+    mats.wall.map = WALLS[th.wallTex]; mats.wall.normalMap = WALLS_N[th.wallTex]; mats.wall.needsUpdate = true; mats.wall.color.setHex(th.wall);
+    mats.floor.map = FLOORS[th.floorTex]; mats.floor.normalMap = FLOORS_N[th.floorTex]; mats.floor.needsUpdate = true; mats.floor.color.setHex(th.floor); mats.floor.roughness = th.floorRough;
     mats.wain.color.setHex(th.wain); mats.cloth.color.setHex(th.cloth); mats.curtain.color.setHex(th.curtain);
     mats.accent.color.setHex(th.accent); mats.ceil.color.setHex(th.ceil);
     mats.beam.color.setHex(th.wain).multiplyScalar(0.6);
@@ -2070,7 +2182,7 @@ function fzBoot() {
     candlesHP.visible = th.props.indexOf('candles') > -1; stringLights.visible = th.props.indexOf('bulbs') > -1; ghibli.visible = th.props.indexOf('plants') > -1;
     Object.keys(drinks).forEach(function (d) { drinks[d].visible = d === k; });
     applyExtras(k);
-    buildEnv(th);
+    buildEnv(th); applyEnvIntensity(k);
     document.documentElement.style.setProperty('--accent', th.css);
     paintBanners(th);
     document.querySelectorAll('#rowThemes .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.k === k)); });
@@ -2129,10 +2241,37 @@ function fzBoot() {
     if (reduce || !dur) { pos.copy(to.p); yaw = to.yaw; pitch = to.pitch; tw = null; return; }
     tw = { t: 0, dur: dur || 1.2, f: { p: pos.clone(), yaw: yaw, pitch: pitch }, to: to };
   }
+  /* pós-processamento (só em computador): oclusão de ambiente (sombras de contato) e antisserrilhado */
+  var HQ = (!small || /[?&]hq=1/.test(location.search)) && !!(T.EffectComposer && T.SSAOPass && T.UnrealBloomPass && T.FXAAShader && T.GammaCorrectionShader) && renderer.capabilities.isWebGL2;
+  var composer = null, ssao = null, bloom = null, fxaa = null, fxPR = 1;
+  if (HQ) {
+    try {
+      camera.near = 0.1; camera.updateProjectionMatrix();
+      composer = new T.EffectComposer(renderer);
+      ssao = new T.SSAOPass(scene, camera, 4, 4);
+      ssao.kernelRadius = 0.32; ssao.minDistance = 0.00004; ssao.maxDistance = 0.0045;
+      ssao.overrideVisibility = function () {
+        var cache = this._visibilityCache;
+        this.scene.traverse(function (o) {
+          cache.set(o, o.visible);
+          if (o.isPoints || o.isLine || o.isSprite) o.visible = false;
+          else if (o.material && !Array.isArray(o.material) && (o.material.transparent || o.material.visible === false)) o.visible = false;
+        });
+      };
+      composer.addPass(ssao);
+      composer.addPass(new T.ShaderPass(T.GammaCorrectionShader));
+      fxaa = new T.ShaderPass(T.FXAAShader); composer.addPass(fxaa);
+    } catch (e) { console.error(e); composer = null; }
+  }
   function resize() {
     var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false);
     renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
     camera.aspect = w / h; setFov(fov);
+    if (composer) {
+      fxPR = Math.min(window.devicePixelRatio || 1, 1.5);
+      composer.setPixelRatio(fxPR); composer.setSize(w, h);
+      fxaa.material.uniforms.resolution.value.set(1 / (w * fxPR), 1 / (h * fxPR));
+    }
   }
   function setFov(f) { fov = Math.max(40, Math.min(88, f)); var a = camera.aspect; camera.fov = a < 1 ? Math.min(108, fov + (1 - a) * 52) : fov; camera.updateProjectionMatrix(); }
   window.addEventListener('resize', resize);
@@ -2306,7 +2445,7 @@ function fzBoot() {
       if (vis) o.el.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h) + 'px) translate(-50%,-50%)';
     });
     extrasTick(dt, tAcc);
-    renderer.render(scene, camera);
+    if (composer) composer.render(); else renderer.render(scene, camera);
   }
 
   /* =========================================================
