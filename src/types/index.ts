@@ -41,7 +41,7 @@ export interface MonthlyTheme {
 }
 
 export type DishArtKind = 'plate' | 'tart' | 'cake' | 'macarons' | 'cup' | 'glass' | 'flute' | 'scones';
-export type DishTag = 'assinatura' | 'vegetariano' | 'sem-alcool' | 'com-alcool';
+export type DishTag = 'assinatura' | 'vegetariano' | 'sem-alcool' | 'com-alcool' | 'chef';
 
 export interface MenuItem {
   id: string;
@@ -55,12 +55,14 @@ export interface MenuItem {
   tags: DishTag[];
 }
 
-export type MenuCategoryId = 'entradas' | 'pratos' | 'sobremesas' | 'bebidas';
+export type MenuCategoryId = 'chef' | 'entradas' | 'pratos' | 'sobremesas' | 'bebidas';
 
 export interface MenuCategory {
   id: MenuCategoryId;
   label: string;
   subtitle: string;
+  /** frase de apresentação mostrada abaixo do título da seção */
+  note?: string;
 }
 
 export interface UpcomingTheme {

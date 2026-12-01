@@ -15,16 +15,25 @@
   .frame::after { content: ''; position: absolute; inset: 1.4mm; border: 0.25mm solid rgba(142,26,31,.35); border-radius: 3mm; }
   .deco { position: absolute; opacity: .16; width: 30mm; }
   .cover { text-align: center; padding-top: 2mm; }
-  .cover img.logo { width: 78mm; display: block; margin: 0 auto; }
+  .cover img.logo { width: 62mm; display: block; margin: 0 auto; }
   .cover .kick, .kick { font: 800 7.5pt/1 'Nunito'; letter-spacing: .32em; text-transform: uppercase; color: #ff6b4a; }
-  .cover .kick { display: block; margin-top: 5mm; }
-  .cover .theme { font: italic 600 30pt/1 'Cormorant Garamond', serif; color: #1f2a4a; margin: 2mm 0 0; }
+  .cover .kick { display: block; margin-top: 3.5mm; }
+  .cover .theme { font: italic 600 25pt/1 'Cormorant Garamond', serif; color: #1f2a4a; margin: 1.5mm 0 0; }
   .cover .tagline { font: italic 600 13pt/1.2 'Cormorant Garamond', serif; color: #8e1a1f; margin: 1.5mm 0 0; }
-  .orn { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 4mm auto 1mm; color: #c9a24b; width: 70mm; }
+  .orn { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 2.5mm auto 0; color: #c9a24b; width: 70mm; }
   .orn::before, .orn::after { content: ''; flex: 1; height: .3mm; background: linear-gradient(90deg, transparent, #c9a24b); }
   .orn::after { background: linear-gradient(90deg, #c9a24b, transparent); }
   .orn img { width: 7mm; }
-  .cat { margin-top: 6mm; }
+  .cat { margin-top: 5mm; }
+  .chef { margin-top: 4mm; background: #fde4d6; border-radius: 4mm; padding: 4mm 5mm 4.5mm; border: .3mm solid rgba(201,162,75,.6); }
+  .chef-h { text-align: center; }
+  .chef-h h2 { font: 600 15pt/1 'Fraunces', serif; color: #8e1a1f; margin: 1.2mm 0 0; }
+  .chef-h p { font: italic 400 8pt/1.35 'Nunito'; color: rgba(61,15,18,.75); margin: 1.2mm auto 0; max-width: 140mm; }
+  .chef-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 3mm; }
+  .ci { text-align: center; }
+  .ci .photo { width: 22mm; height: 22mm; margin: 0 auto; }
+  .ci h3 { font: 600 9pt/1.15 'Fraunces', serif; color: #3d0f12; margin: 1.8mm 0 .8mm; }
+  .ci .price { font: 800 8pt/1 'Nunito'; color: #8e1a1f; }
   .cat header { display: flex; align-items: baseline; gap: 3mm; border-bottom: .3mm solid rgba(142,26,31,.25); padding-bottom: 1.5mm; margin-bottom: 3mm; }
   .cat h2 { font: 600 19pt/1 'Fraunces', serif; color: #8e1a1f; margin: 0; order: -1; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 7mm; }
@@ -68,6 +77,8 @@
       <p class="tagline">Uma noite de gala na Londres da Regência</p>
       <div class="orn"><img src="../../src/assets/logo-asa.png" alt=""></div>
     </div>
+    <section class="chef"><div class="chef-h"><span class="kick">Para dividir à mesa</span><h2>Recomendações do Chef</h2><p>Pequenos mimos escolhidos a dedo pelo nosso chef para abrir o baile em boa companhia. Peça para a mesa e brinde à temporada.</p></div>
+    <div class="chef-g"><div class="ci"><div class="photo"><img src="../../src/assets/pratos/paezinhos-duquesa.jpg" alt=""></div><h3>Pãezinhos da Duquesa</h3><span class="price">R$ 22,00</span></div><div class="ci"><div class="photo"><img src="../../src/assets/pratos/biscoitos-rainha.jpg" alt=""></div><h3>Biscoitos da Rainha</h3><span class="price">R$ 18,00</span></div><div class="ci"><div class="photo"><img src="../../src/assets/pratos/bolo-sociedade.jpg" alt=""></div><h3>Bolo da Sociedade</h3><span class="price">R$ 24,00</span></div><div class="ci"><div class="photo"><img src="../../src/assets/pratos/nectar-baile.jpg" alt=""></div><h3>Néctar do Baile</h3><span class="price">R$ 16,00</span></div></div></section>
     <section class="cat"><header><span class="kick">Para abrir o baile</span><h2>Entradas</h2></header>
     <div class="grid"><article class="item"><div class="photo"><img src="../../src/assets/pratos/tartelete-gazeta.jpg" alt=""></div><div class="txt">
     <div class="line"><h3>Tartelete da Gazeta</h3><span class="dots"></span><span class="price">R$ 38,00</span></div>

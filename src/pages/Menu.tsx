@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { Leaf, Sparkles } from 'lucide-react';
+import { ChefHat, Leaf, Sparkles } from 'lucide-react';
 import { menuCategories, menuItems } from '../data/menu';
 import { useCurrentTheme } from '../hooks/useCurrentTheme';
 import { cn } from '../lib/cn';
@@ -114,6 +114,12 @@ export default function Menu() {
                       </span>
                       <span className="mb-3 h-px flex-1 bg-[var(--t-gold)]/40" />
                     </div>
+                    {group.note && (
+                      <p className="-mt-2 mb-6 flex max-w-2xl items-start gap-2 text-[var(--t-ink)]/75">
+                        <ChefHat size={20} className="mt-0.5 shrink-0 text-[var(--t-gold)]" />
+                        <span>{group.note}</span>
+                      </p>
+                    )}
                     <div className="grid gap-5 lg:grid-cols-2">
                       <AnimatePresence>
                         {group.items.map((item) => (

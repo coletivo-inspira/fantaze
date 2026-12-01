@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Leaf, Sparkles, Wine, GlassWater } from 'lucide-react';
+import { ChefHat, Leaf, Sparkles, Wine, GlassWater } from 'lucide-react';
 import type { DishTag, MenuItem } from '../../types';
 import { formatPrice } from '../../lib/format';
 import { getDishPhoto } from '../../lib/photos';
@@ -10,6 +10,7 @@ const tagInfo: Record<DishTag, { label: string; icon: typeof Leaf }> = {
   vegetariano: { label: 'Vegetariano', icon: Leaf },
   'sem-alcool': { label: 'Sem álcool', icon: GlassWater },
   'com-alcool': { label: 'Contém álcool', icon: Wine },
+  chef: { label: 'Do chef', icon: ChefHat },
 };
 
 export default function MenuCard({ item }: { item: MenuItem }) {

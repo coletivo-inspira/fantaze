@@ -1,6 +1,12 @@
 import type { MenuCategory, MenuItem } from '../types';
 
 export const menuCategories: MenuCategory[] = [
+  {
+    id: 'chef',
+    label: 'Recomendações do Chef',
+    subtitle: 'Para dividir à mesa',
+    note: 'Pequenos mimos escolhidos a dedo pelo nosso chef para abrir o baile em boa companhia. Peça para a mesa e brinde à temporada.',
+  },
   { id: 'entradas', label: 'Entradas', subtitle: 'Para abrir o baile' },
   { id: 'pratos', label: 'Pratos', subtitle: 'A ceia da temporada' },
   { id: 'sobremesas', label: 'Sobremesas', subtitle: 'Doces do salão' },
@@ -9,6 +15,47 @@ export const menuCategories: MenuCategory[] = [
 
 /** Cardápio do tema Bridgerton. Cada tema terá o seu próprio. */
 export const menuItems: MenuItem[] = [
+  // Recomendações do Chef
+  {
+    id: 'paezinhos-duquesa',
+    category: 'chef',
+    name: 'Pãezinhos da Duquesa',
+    description: 'Pão de queijo quentinho, crocante por fora e macio por dentro. O toque mineiro que toda corte merece.',
+    price: 22,
+    art: 'plate',
+    colors: ['#e0b86a', '#fbf6ec'],
+    tags: ['chef', 'vegetariano'],
+  },
+  {
+    id: 'biscoitos-rainha',
+    category: 'chef',
+    name: 'Biscoitos da Rainha',
+    description: 'Cookies crocantes com gotas de chocolate, servidos para acompanhar o chá ou o brinde.',
+    price: 18,
+    art: 'scones',
+    colors: ['#c98f4a', '#f4d9a8'],
+    tags: ['chef', 'vegetariano'],
+  },
+  {
+    id: 'bolo-sociedade',
+    category: 'chef',
+    name: 'Bolo da Sociedade',
+    description: 'Fatia generosa de bolo caseiro, fofinho como uma tarde de chá na Londres da Regência.',
+    price: 24,
+    art: 'cake',
+    colors: ['#e8b4b8', '#fbf6ec'],
+    tags: ['chef', 'vegetariano'],
+  },
+  {
+    id: 'nectar-baile',
+    category: 'chef',
+    name: 'Néctar do Baile',
+    description: 'Suco de uva integral bem gelado, servido em taça. O brinde de quem dança a noite toda.',
+    price: 16,
+    art: 'glass',
+    colors: ['#8e3a6a', '#e8b4b8'],
+    tags: ['chef', 'sem-alcool'],
+  },
   // Entradas
   {
     id: 'tartelete-gazeta',
