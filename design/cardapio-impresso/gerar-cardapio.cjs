@@ -80,7 +80,7 @@ function section(catId) {
   .chef-h { text-align: center; }
   .chef-h h2 { font: 600 15pt/1 'Fraunces', serif; color: #8e1a1f; margin: 1.2mm 0 0; }
   .chef-h p { font: italic 400 8pt/1.35 'Nunito'; color: rgba(61,15,18,.75); margin: 1.2mm auto 0; max-width: 140mm; }
-  .chef-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 3mm; }
+  .chef-g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 3mm; }
   .ci { text-align: center; }
   .ci .photo { width: 22mm; height: 22mm; margin: 0 auto; }
   .ci h3 { font: 600 9pt/1.15 'Fraunces', serif; color: #3d0f12; margin: 1.8mm 0 .8mm; }
@@ -139,9 +139,6 @@ function section(catId) {
     <div class="p2top"><img src="../../src/assets/logo-completa.png" alt="Fantazê"><span class="theme">Bridgerton</span></div>
     ${section('sobremesas')}
     ${section('bebidas')}
-    <div class="spot"><img src="../../src/assets/grafismos/sparkles.png" alt=""><div><span class="k">Antes de ir embora</span>
-      <h4>Cantinho da foto: Diamante da Temporada</h4>
-      <p>Arco de flores, poltrona de veludo e a moldura dourada gigante esperam por você. Tire sua foto, poste e marque <b>@fantaze</b> com <b>#fantaze</b>. Peça também o carimbo do seu passaporte.</p></div></div>
     <p class="note">Pratos marcados como <b>Assinatura</b> foram criados para esta temporada. Informe à equipe sobre alergias e restrições.</p>
     <footer class="foot">
       <div class="info"><span class="ig">@${restaurant.instagram} · #fantaze</span>

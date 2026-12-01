@@ -56,6 +56,16 @@ export const menuItems: MenuItem[] = [
     colors: ['#8e3a6a', '#e8b4b8'],
     tags: ['chef', 'sem-alcool'],
   },
+  {
+    id: 'cha-rosas-marquesa',
+    category: 'chef',
+    name: 'Chá de Rosas da Marquesa',
+    description: 'Infusão de hibisco e pétalas de rosa servida na xícara de porcelana, para um intervalo elegante entre uma dança e outra.',
+    price: 14,
+    art: 'cup',
+    colors: ['#c4485a', '#fbf6ec'],
+    tags: ['chef', 'sem-alcool'],
+  },
   // Entradas
   {
     id: 'tartelete-gazeta',
