@@ -8,6 +8,7 @@ import Decor from '../ui/Decor';
 const explore = [
   { name: 'Em cartaz', to: '/tema-do-mes' },
   { name: 'Tour 3D', to: '/tour-3d' },
+  { name: 'Quiz da temporada', to: '/quiz' },
   { name: 'Cardápio', to: '/cardapio' },
   { name: 'Próximos temas', to: '/proximos-temas' },
   { name: 'Passaporte', to: '/passaporte' },

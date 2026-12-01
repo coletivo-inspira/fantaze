@@ -1,0 +1,269 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Passaporte Fantazê</title><style>
+  @font-face { font-family: 'Fraunces'; font-weight: 600; src: url(../cardapio-impresso/fonts/fraunces-latin-600-normal.woff2); }
+  @font-face { font-family: 'Nunito'; font-weight: 400; src: url(../cardapio-impresso/fonts/nunito-latin-400-normal.woff2); }
+  @font-face { font-family: 'Nunito'; font-weight: 700; src: url(../cardapio-impresso/fonts/nunito-latin-700-normal.woff2); }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url(../cardapio-impresso/fonts/nunito-latin-800-normal.woff2); }
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 600; src: url(../cardapio-impresso/fonts/cormorant-garamond-latin-600-italic.woff2); }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ddd; }
+  body { font-family: 'Nunito', sans-serif; color: #3d0f12; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 210mm; height: 297mm; background: #fff; margin: 0 auto 8mm; position: relative; overflow: hidden; }
+  @media print { html, body { background: none; } .sheet { margin: 0; page-break-after: always; } }
+  .spread { position: absolute; left: 0; width: 210mm; height: 148.5mm; display: flex; }
+  .spread.a { top: 0; } .spread.b { top: 148.5mm; }
+  .cut { position: absolute; left: 0; right: 0; top: 148.5mm; border-top: .3mm dashed #b9a9a0; }
+  .cut::after { content: '✂ cortar'; position: absolute; left: 4mm; top: -2.4mm; font: 700 6pt 'Nunito'; color: #b9a9a0; background: #fff; padding: 0 1mm; }
+  .fold { position: absolute; top: 0; bottom: 0; left: 105mm; border-left: .25mm dotted rgba(0,0,0,.18); }
+  .page { width: 105mm; height: 148.5mm; padding: 5mm; position: relative; }
+  .panel { width: 100%; height: 100%; border-radius: 3mm; position: relative; overflow: hidden; }
+  /* capa */
+  .cover { background: radial-gradient(ellipse at 50% 35%, #a72a2c, #8e1a1f 55%, #6a1016); color: #fff8f4; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9mm 7mm; }
+  .cover::before { content: ''; position: absolute; inset: 3mm; border: .5mm solid #c9a24b; border-radius: 2mm; }
+  .cover::after { content: ''; position: absolute; inset: 4.4mm; border: .2mm solid rgba(201,162,75,.6); border-radius: 1.5mm; }
+  .cover .logo { width: 62mm; margin-top: 2mm; filter: brightness(0) invert(1); position: relative; z-index: 1; }
+  .cover .lw { width: 56mm; overflow: hidden; margin-top: 3mm; position: relative; z-index: 1; }
+  .cover .lw img { width: 67.2mm; margin-left: -11.2mm; display: block; }
+  .cover .wingbig { width: 34mm; margin: 10mm 0 6mm; filter: drop-shadow(0 1mm 2mm rgba(0,0,0,.3)); }
+  .cover h1 { font: 600 22pt/1 'Fraunces', serif; letter-spacing: .14em; color: #ffb86f; margin: 0; }
+  .cover .sub { font: 800 6.5pt/1 'Nunito'; letter-spacing: .34em; text-transform: uppercase; color: #fbdccb; margin-top: 3mm; }
+  .cover .tag { font: italic 600 12pt/1.2 'Cormorant Garamond', serif; color: #fbdccb; margin-top: auto; }
+  .cover .no { font: 800 7pt/1 'Nunito'; letter-spacing: .2em; color: #ffb86f; margin-top: 3mm; }
+  /* contracapa */
+  .backc { background: #6a1016; color: #fbdccb; padding: 10mm 9mm; display: flex; flex-direction: column; }
+  .backc::before { content: ''; position: absolute; inset: 3mm; border: .5mm solid #c9a24b; border-radius: 2mm; }
+  .backc h3 { font: 600 13pt/1.15 'Fraunces', serif; color: #ffb86f; margin: 0 0 3mm; }
+  .backc p { font: 400 8pt/1.5 'Nunito'; margin: 0 0 3mm; }
+  .backc .rw { display: flex; gap: 3mm; align-items: center; margin: 1.5mm 0; font: 400 7.8pt/1.35 'Nunito'; }
+  .backc .rw b { font-weight: 800; color: #fff8f4; }
+  .backc .n { flex: none; width: 9mm; height: 9mm; border-radius: 50%; border: .4mm solid #ffb86f; display: grid; place-items: center; font: 600 11pt 'Fraunces'; color: #ffb86f; }
+  .backc .bot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; }
+  .backc .qr svg { width: 20mm; height: 20mm; display: block; }
+  .backc .qr span { display: block; font: 800 5.6pt/1.2 'Nunito'; letter-spacing: .1em; text-transform: uppercase; color: #ffb86f; margin-top: 1.2mm; text-align: center; }
+  .backc .ig { font: 800 8.5pt/1.3 'Nunito'; color: #fff8f4; }
+  .backc .ig small { display: block; font: 400 6.6pt/1.4 'Nunito'; color: #fbdccb; }
+  /* miolo */
+  .inner { background: #fff8f4; border: .3mm solid rgba(201,162,75,.7); padding: 7mm 7mm; }
+  .inner::before { content: ''; position: absolute; inset: 0; background: url(../../src/assets/logo-asa.png) center 62% / 52mm no-repeat; opacity: .05; }
+  .kick { font: 800 6pt/1 'Nunito'; letter-spacing: .3em; text-transform: uppercase; color: #ff6b4a; }
+  .inner h2 { font: 600 14pt/1.1 'Fraunces', serif; color: #8e1a1f; margin: 1.5mm 0 4mm; }
+  .field { margin-bottom: 4mm; }
+  .field label { display: block; font: 800 6pt/1 'Nunito'; letter-spacing: .14em; text-transform: uppercase; color: rgba(61,15,18,.6); margin-bottom: 1.5mm; }
+  .field .ln { border-bottom: .3mm solid rgba(142,26,31,.45); height: 5mm; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .how { font: 400 7.6pt/1.5 'Nunito'; color: rgba(61,15,18,.82); margin: 1mm 0 0; }
+  .how b { color: #8e1a1f; }
+  .stamps { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin-top: 2mm; }
+  .slot { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .ring { width: 33mm; height: 33mm; border-radius: 50%; border: .45mm dashed rgba(142,26,31,.4); display: grid; place-items: center; text-align: center; background: rgba(253,228,214,.35); }
+  .ring .num { font: 600 15pt/1 'Fraunces', serif; color: rgba(142,26,31,.35); }
+  .ring .nm { font: 800 5.6pt/1.25 'Nunito'; letter-spacing: .14em; text-transform: uppercase; color: rgba(142,26,31,.5); margin-top: 1mm; }
+  .gift { position: absolute; top: -1mm; right: 2mm; font: 800 5.2pt/1 'Nunito'; letter-spacing: .1em; text-transform: uppercase; background: #8e1a1f; color: #fff8f4; padding: 1.2mm 1.8mm; border-radius: 3mm; }
+  /* cartela de adesivos */
+  .stk { padding: 12mm 12mm; }
+  .stk h2 { font: 600 16pt/1 'Fraunces', serif; color: #8e1a1f; margin: 0; }
+  .stk p { font: 400 8.5pt/1.4 'Nunito'; color: rgba(61,15,18,.75); margin: 2mm 0 6mm; }
+  .stk .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 6mm; justify-items: center; }
+  .stk .one { width: 40mm; height: 40mm; border-radius: 50%; outline: .25mm dashed #cbbdb5; outline-offset: 1mm; display: grid; place-items: center; }
+  </style></head><body>
+    <div class="sheet"><div class="spread a"><div class="page"><div class="panel backc">
+      <h3>Colecione universos</h3>
+      <p>A cada temporada o Fantazê vira um mundo novo. Venha, viva o tema em cartaz e ganhe o carimbo dele no seu passaporte.</p>
+      <div class="rw"><span class="n">3</span><span><b>Sobremesa por conta da casa</b><br>Uma sobremesa assinatura do tema em cartaz, em qualquer visita.</span></div><div class="rw"><span class="n">6</span><span><b>Jantar para dois + Brinde da Temporada</b><br>Dois pratos principais, duas sobremesas e dois brindes sem álcool.</span></div>
+      <div class="bot"><div class="ig">@fantaze<small>Rua dos Sonhos, 123 · Savassi<br>Belo Horizonte — MG</small></div>
+        <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#ffb86f" d="M0 0.5h7m4 0h1m2 0h1m1 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h8m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h5m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h1m1 0h1m1 0h1m3 0h1M0 8.5h1m1 0h5m3 0h1m2 0h5m1 0h1m2 0h5M2 9.5h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m3 0h1M0 10.5h2m4 0h1m5 0h2m1 0h2m4 0h1m2 0h1M1 11.5h4m3 0h2m2 0h1m5 0h1m4 0h3m1 0h1M0 12.5h1m3 0h1m1 0h2m2 0h8m2 0h1m2 0h1m1 0h2M0 13.5h4m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h3m3 0h1M0 14.5h2m1 0h2m1 0h1m2 0h2m1 0h1m1 0h3m3 0h3m2 0h2M0 15.5h1m3 0h1m4 0h1m1 0h2m2 0h1m3 0h1m1 0h3m3 0h1M1 16.5h3m2 0h1m5 0h4m1 0h1m2 0h1m4 0h2M0 17.5h1m3 0h2m3 0h2m5 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m1 0h2m2 0h3m1 0h3m1 0h2m1 0h1m5 0h2m1 0h1M0 19.5h1m1 0h1m1 0h2m1 0h6m1 0h2m2 0h3m3 0h1m2 0h1M0 20.5h1m2 0h4m1 0h1m1 0h2m3 0h10m1 0h3M8 21.5h1m2 0h1m1 0h1m2 0h3m1 0h1m3 0h5M0 22.5h7m4 0h7m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h4m2 0h1m1 0h3m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h1m3 0h1m5 0h2m1 0h1m3 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h8M0 27.5h1m5 0h1m2 0h1m4 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1M0 28.5h7m1 0h1m5 0h4m1 0h1m1 0h4m1 0h1"/></svg>
+<span>Passaporte<br>digital</span></div></div></div></div><div class="page"><div class="panel cover">
+      <div class="lw"><img src="../../src/assets/logo-letras-branco.png" alt="Fantazê"></div>
+      <img class="wingbig" src="../../src/assets/logo-asa.png" alt="">
+      <h1>PASSAPORTE</h1><div class="sub">Viajante de universos</div>
+      <div class="tag">Um novo mundo à mesa,<br>a cada temporada.</div>
+      <div class="no">Nº ____________</div></div></div></div><div class="spread b"><div class="page"><div class="panel backc">
+      <h3>Colecione universos</h3>
+      <p>A cada temporada o Fantazê vira um mundo novo. Venha, viva o tema em cartaz e ganhe o carimbo dele no seu passaporte.</p>
+      <div class="rw"><span class="n">3</span><span><b>Sobremesa por conta da casa</b><br>Uma sobremesa assinatura do tema em cartaz, em qualquer visita.</span></div><div class="rw"><span class="n">6</span><span><b>Jantar para dois + Brinde da Temporada</b><br>Dois pratos principais, duas sobremesas e dois brindes sem álcool.</span></div>
+      <div class="bot"><div class="ig">@fantaze<small>Rua dos Sonhos, 123 · Savassi<br>Belo Horizonte — MG</small></div>
+        <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#ffb86f" d="M0 0.5h7m4 0h1m2 0h1m1 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h8m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h5m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h1m1 0h1m1 0h1m3 0h1M0 8.5h1m1 0h5m3 0h1m2 0h5m1 0h1m2 0h5M2 9.5h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m3 0h1M0 10.5h2m4 0h1m5 0h2m1 0h2m4 0h1m2 0h1M1 11.5h4m3 0h2m2 0h1m5 0h1m4 0h3m1 0h1M0 12.5h1m3 0h1m1 0h2m2 0h8m2 0h1m2 0h1m1 0h2M0 13.5h4m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h3m3 0h1M0 14.5h2m1 0h2m1 0h1m2 0h2m1 0h1m1 0h3m3 0h3m2 0h2M0 15.5h1m3 0h1m4 0h1m1 0h2m2 0h1m3 0h1m1 0h3m3 0h1M1 16.5h3m2 0h1m5 0h4m1 0h1m2 0h1m4 0h2M0 17.5h1m3 0h2m3 0h2m5 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m1 0h2m2 0h3m1 0h3m1 0h2m1 0h1m5 0h2m1 0h1M0 19.5h1m1 0h1m1 0h2m1 0h6m1 0h2m2 0h3m3 0h1m2 0h1M0 20.5h1m2 0h4m1 0h1m1 0h2m3 0h10m1 0h3M8 21.5h1m2 0h1m1 0h1m2 0h3m1 0h1m3 0h5M0 22.5h7m4 0h7m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h4m2 0h1m1 0h3m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h3m3 0h1m2 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h1m3 0h1m5 0h2m1 0h1m3 0h4M0 26.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h8M0 27.5h1m5 0h1m2 0h1m4 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1M0 28.5h7m1 0h1m5 0h4m1 0h1m1 0h4m1 0h1"/></svg>
+<span>Passaporte<br>digital</span></div></div></div></div><div class="page"><div class="panel cover">
+      <div class="lw"><img src="../../src/assets/logo-letras-branco.png" alt="Fantazê"></div>
+      <img class="wingbig" src="../../src/assets/logo-asa.png" alt="">
+      <h1>PASSAPORTE</h1><div class="sub">Viajante de universos</div>
+      <div class="tag">Um novo mundo à mesa,<br>a cada temporada.</div>
+      <div class="no">Nº ____________</div></div></div></div><div class="cut"></div><div class="fold"></div></div><div class="sheet"><div class="spread a"><div class="page"><div class="panel inner">
+      <span class="kick">Dados do viajante</span><h2>Este passaporte pertence a</h2>
+      <div class="field"><label>Nome</label><div class="ln"></div></div>
+      <div class="row2"><div class="field"><label>Primeira visita</label><div class="ln"></div></div><div class="field"><label>Aniversário</label><div class="ln"></div></div></div>
+      <div class="field"><label>Universo que quero ver</label><div class="ln"></div></div>
+      <span class="kick">Como funciona</span>
+      <p class="how">Peça o carimbo à equipe em cada visita a um tema novo. Com <b>3 carimbos</b>, a sobremesa é por conta da casa; com <b>6</b>, o jantar para dois. Você também pode registrar os carimbos no site, em <b>Passaporte</b>.</p></div></div><div class="page"><div class="panel inner">
+      <span class="kick">Carimbos</span><h2>Mundos visitados</h2>
+      <div class="stamps"><div class="slot"><div class="ring"><div><div class="num">1</div><div class="nm">Bridgerton</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">2</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">3</div><div class="nm">Próximo<br>universo</div></div></div><span class="gift">Sobremesa</span></div><div class="slot"><div class="ring"><div><div class="num">4</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">5</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">6</div><div class="nm">Próximo<br>universo</div></div></div><span class="gift">Jantar</span></div></div></div></div></div><div class="spread b"><div class="page"><div class="panel inner">
+      <span class="kick">Dados do viajante</span><h2>Este passaporte pertence a</h2>
+      <div class="field"><label>Nome</label><div class="ln"></div></div>
+      <div class="row2"><div class="field"><label>Primeira visita</label><div class="ln"></div></div><div class="field"><label>Aniversário</label><div class="ln"></div></div></div>
+      <div class="field"><label>Universo que quero ver</label><div class="ln"></div></div>
+      <span class="kick">Como funciona</span>
+      <p class="how">Peça o carimbo à equipe em cada visita a um tema novo. Com <b>3 carimbos</b>, a sobremesa é por conta da casa; com <b>6</b>, o jantar para dois. Você também pode registrar os carimbos no site, em <b>Passaporte</b>.</p></div></div><div class="page"><div class="panel inner">
+      <span class="kick">Carimbos</span><h2>Mundos visitados</h2>
+      <div class="stamps"><div class="slot"><div class="ring"><div><div class="num">1</div><div class="nm">Bridgerton</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">2</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">3</div><div class="nm">Próximo<br>universo</div></div></div><span class="gift">Sobremesa</span></div><div class="slot"><div class="ring"><div><div class="num">4</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">5</div><div class="nm">Próximo<br>universo</div></div></div></div><div class="slot"><div class="ring"><div><div class="num">6</div><div class="nm">Próximo<br>universo</div></div></div><span class="gift">Jantar</span></div></div></div></div></div><div class="cut"></div><div class="fold"></div></div><div class="sheet"><div class="stk"><span class="kick">Cartela de carimbos</span><h2>Carimbo da temporada: Bridgerton</h2>
+      <p>Imprima em papel adesivo, recorte e cole no círculo nº 1 do passaporte de quem visitar o salão. Também dá para usar como carimbo de mesa, na comanda ou na sacolinha.</p>
+      <div class="grid"><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts0" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs0" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts0" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs0" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts1" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs1" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts1" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs1" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts2" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs2" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts2" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs2" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts3" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs3" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts3" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs3" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts4" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs4" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts4" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs4" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts5" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs5" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts5" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs5" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts6" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs6" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts6" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs6" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts7" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs7" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts7" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs7" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts8" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs8" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts8" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs8" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts9" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs9" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts9" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs9" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts10" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs10" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts10" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs10" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts11" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs11" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts11" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs11" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts12" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs12" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts12" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs12" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts13" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs13" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts13" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs13" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts14" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs14" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts14" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs14" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts15" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs15" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts15" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs15" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts16" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs16" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts16" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs16" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts17" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs17" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts17" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs17" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts18" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs18" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts18" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs18" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div><div class="one"><svg viewBox="0 0 120 120" style="width:40mm;height:40mm"><defs>
+    <path id="ts19" d="M60,60 m-44,0 a44,44 0 1,1 88,0"/><path id="bs19" d="M14,60 a46,46 0 0,0 92,0"/></defs>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#8E1A1F" stroke-width="3"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#8E1A1F" stroke-width=".8" stroke-dasharray="2 3"/>
+    <circle cx="60" cy="60" r="32" fill="#fff" fill-opacity=".6"/><circle cx="60" cy="60" r="32" fill="#8fb3dd" opacity=".18"/>
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#8E1A1F" stroke-width="1.5"/>
+    <text fill="#8E1A1F" font-size="10" font-weight="800" letter-spacing="1" font-family="Nunito"><textPath href="#ts19" startOffset="50%" text-anchor="middle">✦ BRIDGERTON ✦</textPath></text>
+    <text fill="#8E1A1F" font-size="8.5" font-weight="800" letter-spacing="1.6" font-family="Nunito"><textPath href="#bs19" startOffset="50%" text-anchor="middle">TEMPORADA 1</textPath></text>
+    <image href="../../src/assets/logo-asa.png" x="40" y="40" width="40" height="40"/></svg></div></div></div></div></body></html>

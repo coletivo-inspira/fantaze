@@ -8,6 +8,7 @@ import ScrollRestoration from './components/layout/ScrollRestoration.tsx';
 const Home = lazy(() => import('./pages/Home.tsx'));
 const MonthlyTheme = lazy(() => import('./pages/MonthlyTheme.tsx'));
 const Tour3D = lazy(() => import('./pages/Tour3D.tsx'));
+const Quiz = lazy(() => import('./pages/Quiz.tsx'));
 const Menu = lazy(() => import('./pages/Menu.tsx'));
 const NextThemes = lazy(() => import('./pages/NextThemes.tsx'));
 const Reservations = lazy(() => import('./pages/Reservations.tsx'));
@@ -25,6 +26,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/tema-do-mes" element={<MonthlyTheme />} />
             <Route path="/tour-3d" element={<Tour3D />} />
+            <Route path="/quiz" element={<Quiz />} />
             <Route path="/cardapio" element={<Menu />} />
             <Route path="/proximos-temas" element={<NextThemes />} />
             <Route path="/reservas" element={<Reservations />} />

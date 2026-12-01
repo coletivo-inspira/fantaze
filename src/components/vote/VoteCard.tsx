@@ -26,9 +26,10 @@ export default function VoteCard({ option, rank, percent, voted, pending, disabl
 
   return (
     <motion.article
+      id={option.id}
       layout
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-      className="flex flex-col items-center"
+      className="flex scroll-mt-28 flex-col items-center"
     >
       {/* Portal */}
       <div className="relative w-full max-w-[19rem] px-4 pt-2">

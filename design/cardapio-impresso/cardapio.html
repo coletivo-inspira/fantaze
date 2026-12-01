@@ -1,0 +1,130 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cardápio Fantazê · Bridgerton</title><style>
+  @font-face { font-family: 'Fraunces'; font-weight: 600; src: url(fonts/fraunces-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-weight: 700; src: url(fonts/fraunces-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Nunito'; font-weight: 400; src: url(fonts/nunito-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Nunito'; font-weight: 700; src: url(fonts/nunito-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url(fonts/nunito-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 600; src: url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2'); }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e9e2dc; }
+  body { font-family: 'Nunito', sans-serif; color: #3d0f12; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 10mm; position: relative; overflow: hidden; background: #fff8f4; padding: 14mm 14mm 12mm; display: flex; flex-direction: column; }
+  @media print { html, body { background: none; } .page { margin: 0; page-break-after: always; } }
+  .frame { position: absolute; inset: 6mm; border: 0.5mm solid #c9a24b; border-radius: 4mm; pointer-events: none; }
+  .frame::after { content: ''; position: absolute; inset: 1.4mm; border: 0.25mm solid rgba(142,26,31,.35); border-radius: 3mm; }
+  .deco { position: absolute; opacity: .16; width: 30mm; }
+  .cover { text-align: center; padding-top: 2mm; }
+  .cover img.logo { width: 78mm; display: block; margin: 0 auto; }
+  .cover .kick, .kick { font: 800 7.5pt/1 'Nunito'; letter-spacing: .32em; text-transform: uppercase; color: #ff6b4a; }
+  .cover .kick { display: block; margin-top: 5mm; }
+  .cover .theme { font: italic 600 30pt/1 'Cormorant Garamond', serif; color: #1f2a4a; margin: 2mm 0 0; }
+  .cover .tagline { font: italic 600 13pt/1.2 'Cormorant Garamond', serif; color: #8e1a1f; margin: 1.5mm 0 0; }
+  .orn { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 4mm auto 1mm; color: #c9a24b; width: 70mm; }
+  .orn::before, .orn::after { content: ''; flex: 1; height: .3mm; background: linear-gradient(90deg, transparent, #c9a24b); }
+  .orn::after { background: linear-gradient(90deg, #c9a24b, transparent); }
+  .orn img { width: 7mm; }
+  .cat { margin-top: 6mm; }
+  .cat header { display: flex; align-items: baseline; gap: 3mm; border-bottom: .3mm solid rgba(142,26,31,.25); padding-bottom: 1.5mm; margin-bottom: 3mm; }
+  .cat h2 { font: 600 19pt/1 'Fraunces', serif; color: #8e1a1f; margin: 0; order: -1; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 7mm; }
+  .item { display: flex; gap: 3.5mm; align-items: flex-start; break-inside: avoid; }
+  .photo { flex: none; width: 27mm; height: 27mm; border-radius: 50%; overflow: hidden; border: .7mm solid #fff; box-shadow: 0 0 0 .3mm #c9a24b, 0 1.5mm 3mm rgba(61,15,18,.18); background: #fbeee6; }
+  .photo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph { display: grid; place-items: center; width: 100%; height: 100%; background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--c1) 35%, #fff8f4) 70%); }
+  .ph img { width: 58%; opacity: .55; }
+  .txt { flex: 1; min-width: 0; padding-top: .5mm; }
+  .line { display: flex; align-items: baseline; gap: 1.5mm; }
+  .line h3 { font: 600 11pt/1.15 'Fraunces', serif; color: #3d0f12; margin: 0; }
+  .dots { flex: 1; border-bottom: .35mm dotted rgba(142,26,31,.4); transform: translateY(-1mm); min-width: 4mm; }
+  .price { font: 800 9.5pt/1 'Nunito'; color: #8e1a1f; white-space: nowrap; }
+  .txt p { font: 400 8.3pt/1.4 'Nunito'; color: rgba(61,15,18,.78); margin: 1.2mm 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.4mm; }
+  .tag { font: 800 6pt/1 'Nunito'; letter-spacing: .12em; text-transform: uppercase; padding: 1mm 1.8mm; border-radius: 3mm; background: #fde4d6; color: #8e1a1f; }
+  .tag.sig { background: #8e1a1f; color: #fff8f4; }
+  .foot { margin-top: auto; display: grid; grid-template-columns: 1fr auto auto; gap: 6mm; align-items: center; border-top: .3mm solid rgba(142,26,31,.25); padding-top: 4mm; }
+  .foot .info { font: 400 7.6pt/1.5 'Nunito'; color: rgba(61,15,18,.8); }
+  .foot .info b { font-weight: 800; color: #8e1a1f; }
+  .foot .info .ig { font: 800 9pt/1 'Nunito'; color: #d8302a; display: block; margin-bottom: 1.5mm; }
+  .qr { text-align: center; width: 27mm; }
+  .qr svg { width: 22mm; height: 22mm; display: block; margin: 0 auto 1.2mm; }
+  .qr span { font: 800 6.3pt/1.2 'Nunito'; letter-spacing: .08em; text-transform: uppercase; color: #8e1a1f; }
+  .p2top { display: flex; align-items: center; justify-content: space-between; }
+  .p2top img { width: 42mm; }
+  .p2top .theme { font: italic 600 15pt/1 'Cormorant Garamond', serif; color: #1f2a4a; }
+  .spot { margin: 6mm 0 0; display: flex; gap: 5mm; align-items: center; background: #fde4d6; border-radius: 4mm; padding: 4.5mm 6mm; position: relative; }
+  .spot img { width: 16mm; flex: none; }
+  .spot .k { font: 800 7pt/1 'Nunito'; letter-spacing: .3em; text-transform: uppercase; color: #d8302a; }
+  .spot h4 { font: 600 14pt/1.1 'Fraunces', serif; color: #8e1a1f; margin: 1.5mm 0 1mm; }
+  .spot p { font: 400 8.5pt/1.45 'Nunito'; margin: 0; color: rgba(61,15,18,.8); }
+  .note { font: 400 7pt/1.4 'Nunito'; color: rgba(61,15,18,.6); margin-top: 3mm; text-align: center; }
+  </style></head><body>
+  <div class="page">
+    <div class="frame"></div><img class="deco" src="../../src/assets/grafismos/cutlery.png" style="right:10mm;top:10mm;transform:rotate(12deg)" alt=""><img class="deco" src="../../src/assets/grafismos/sparkles.png" style="left:12mm;top:14mm;width:16mm" alt="">
+    <div class="cover">
+      <img class="logo" src="../../src/assets/logo-completa.png" alt="Fantazê">
+      <span class="kick">Cardápio da temporada</span>
+      <p class="theme">Bridgerton</p>
+      <p class="tagline">Uma noite de gala na Londres da Regência</p>
+      <div class="orn"><img src="../../src/assets/logo-asa.png" alt=""></div>
+    </div>
+    <section class="cat"><header><span class="kick">Para abrir o baile</span><h2>Entradas</h2></header>
+    <div class="grid"><article class="item"><div class="photo"><img src="../../src/assets/pratos/tartelete-gazeta.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Tartelete da Gazeta</h3><span class="dots"></span><span class="price">R$ 38,00</span></div>
+    <p>Massa amanteigada, cogumelos salteados, queijo de cabra e mel de lavanda.</p><div class="tags"><span class="tag">Vegetariano</span><span class="tag sig">Assinatura</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/canapes-salao.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Canapés do Salão</h3><span class="dots"></span><span class="price">R$ 42,00</span></div>
+    <p>Trio de canapés: salmão curado, pepino com endro e patê de ervas finas.</p></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/sopa-duquesa.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Creme da Duquesa</h3><span class="dots"></span><span class="price">R$ 36,00</span></div>
+    <p>Creme aveludado de aspargos com champanhe, chantilly de ervas e torradas.</p><div class="tags"><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/bolinhos-jardim.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Bolinhos do Jardim Real</h3><span class="dots"></span><span class="price">R$ 34,00</span></div>
+    <p>Arancini crocantes de ervas e parmesão com molho de limão siciliano.</p><div class="tags"><span class="tag">Vegetariano</span></div></div></article></div></section>
+    <section class="cat"><header><span class="kick">A ceia da temporada</span><h2>Pratos</h2></header>
+    <div class="grid"><article class="item"><div class="photo"><img src="../../src/assets/pratos/faisao-duque.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Faisão do Duque</h3><span class="dots"></span><span class="price">R$ 78,00</span></div>
+    <p>Peito de frango caramelizado com laranja, purê de batata-baroa e legumes glaceados.</p><div class="tags"><span class="tag sig">Assinatura</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/file-bridgerton.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Filé à Moda do Visconde</h3><span class="dots"></span><span class="price">R$ 96,00</span></div>
+    <p>Mignon grelhado, redução de vinho do porto, batatas assadas e aspargos.</p></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/risoto-temporada.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Risoto da Temporada</h3><span class="dots"></span><span class="price">R$ 88,00</span></div>
+    <p>Risoto de limão siciliano, camarões salteados e flores comestíveis.</p><div class="tags"><span class="tag sig">Assinatura</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/torta-viscondessa.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Torta da Viscondessa</h3><span class="dots"></span><span class="price">R$ 64,00</span></div>
+    <p>Torta de alho-poró, brie e nozes com salada de folhas e vinagrete de framboesa.</p><div class="tags"><span class="tag">Vegetariano</span></div></div></article></div></section>
+  </div>
+  <div class="page">
+    <div class="frame"></div><img class="deco" src="../../src/assets/grafismos/cup.png" style="right:12mm;bottom:52mm;transform:rotate(-8deg)" alt=""><img class="deco" src="../../src/assets/grafismos/sparkles.png" style="left:14mm;bottom:56mm;width:14mm" alt="">
+    <div class="p2top"><img src="../../src/assets/logo-completa.png" alt="Fantazê"><span class="theme">Bridgerton</span></div>
+    <section class="cat"><header><span class="kick">Doces do salão</span><h2>Sobremesas</h2></header>
+    <div class="grid"><article class="item"><div class="photo"><img src="../../src/assets/pratos/bolo-debutante.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Bolo Debutante</h3><span class="dots"></span><span class="price">R$ 36,00</span></div>
+    <p>Camadas de baunilha e framboesa, chantilly e flores cristalizadas.</p><div class="tags"><span class="tag sig">Assinatura</span><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/macarons-baile.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Macarons do Baile</h3><span class="dots"></span><span class="price">R$ 32,00</span></div>
+    <p>Seis macarons em tons pastel: rosa, lavanda, pistache, limão, baunilha e framboesa.</p><div class="tags"><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/pudim-earl-grey.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Pudim de Earl Grey</h3><span class="dots"></span><span class="price">R$ 28,00</span></div>
+    <p>Pudim cremoso infusionado com chá Earl Grey e calda de bergamota.</p><div class="tags"><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/torre-scones.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Torre de Scones da Rainha</h3><span class="dots"></span><span class="price">R$ 44,00</span></div>
+    <p>Scones quentes com clotted cream, geleia de morango e lemon curd.</p><div class="tags"><span class="tag">Vegetariano</span><span class="tag sig">Assinatura</span></div></div></article></div></section>
+    <section class="cat"><header><span class="kick">Chás e brindes</span><h2>Bebidas</h2></header>
+    <div class="grid"><article class="item"><div class="photo"><img src="../../src/assets/pratos/cha-danbury.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Chá das Cinco de Lady Danbury</h3><span class="dots"></span><span class="price">R$ 22,00</span></div>
+    <p>Blend de Earl Grey, bergamota e pétalas de rosa, servido em bule individual.</p><div class="tags"><span class="tag">Sem álcool</span><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/limonada-lavanda.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Limonada Real de Lavanda</h3><span class="dots"></span><span class="price">R$ 24,00</span></div>
+    <p>Limão siciliano, xarope de lavanda, gelo e hortelã.</p><div class="tags"><span class="tag">Sem álcool</span><span class="tag">Vegetariano</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/brinde-temporada.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Brinde da Temporada</h3><span class="dots"></span><span class="price">R$ 28,00</span></div>
+    <p>Espumante de uvas sem álcool, framboesas e pétalas comestíveis.</p><div class="tags"><span class="tag">Sem álcool</span><span class="tag sig">Assinatura</span></div></div></article><article class="item"><div class="photo"><img src="../../src/assets/pratos/taca-champanhe.jpg" alt=""></div><div class="txt">
+    <div class="line"><h3>Taça de Champanhe do Baile</h3><span class="dots"></span><span class="price">R$ 42,00</span></div>
+    <p>Champanhe brut com toque de licor de flor de sabugueiro.</p><div class="tags"><span class="tag">Contém álcool</span></div></div></article></div></section>
+    <div class="spot"><img src="../../src/assets/grafismos/sparkles.png" alt=""><div><span class="k">Antes de ir embora</span>
+      <h4>Cantinho da foto: Diamante da Temporada</h4>
+      <p>Arco de flores, poltrona de veludo e a moldura dourada gigante esperam por você. Tire sua foto, poste e marque <b>@fantaze</b> com <b>#fantaze</b>. Peça também o carimbo do seu passaporte.</p></div></div>
+    <p class="note">Pratos marcados como <b>Assinatura</b> foram criados para esta temporada. Informe à equipe sobre alergias e restrições.</p>
+    <footer class="foot">
+      <div class="info"><span class="ig">@fantaze · #fantaze</span>
+        <b>Rua dos Sonhos, 123</b> · Savassi, Belo Horizonte — MG<br>
+        Segunda: Fechado · Terça a quinta: 18h às 23h · Sexta e sábado: 12h às 00h · Domingo: 12h às 22h<br>
+        Reservas: (31) 99999-0000</div>
+      <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#3d0f12" d="M0 0.5h7m2 0h4m2 0h2m1 0h2m2 0h7M0 1.5h1m5 0h1m2 0h2m1 0h2m1 0h1m1 0h1m4 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m2 0h2m3 0h1m4 0h2m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h1m3 0h3m1 0h2m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h3m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 7.5h2m4 0h2M0 8.5h1m2 0h1m1 0h2m1 0h1m1 0h3m6 0h1m1 0h1m1 0h1M2 9.5h1m1 0h1m2 0h3m6 0h2m2 0h3m2 0h1m2 0h1M2 10.5h8m2 0h1m3 0h1m2 0h2m3 0h4M1 11.5h1m1 0h3m5 0h1m2 0h3m2 0h2m2 0h1m2 0h2M2 12.5h2m2 0h2m1 0h1m7 0h1m3 0h3m1 0h1m1 0h2M1 13.5h2m1 0h1m2 0h2m1 0h1m6 0h1m1 0h2M1 14.5h2m1 0h1m1 0h2m1 0h1m1 0h2m4 0h1m2 0h1m2 0h1m1 0h4M0 15.5h2m3 0h1m3 0h1m1 0h4m1 0h3m2 0h2m1 0h2m1 0h1M0 16.5h1m3 0h7m2 0h3m1 0h1m1 0h1m1 0h1m5 0h1M1 17.5h1m1 0h1m3 0h3m1 0h1m4 0h1m1 0h1m2 0h3m1 0h1m2 0h1M0 18.5h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h2m2 0h5m2 0h2M2 19.5h3m5 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h2M0 20.5h1m3 0h1m1 0h1m2 0h4m1 0h1m3 0h7m1 0h1M8 21.5h1m1 0h2m1 0h1m2 0h1m2 0h2m3 0h1m1 0h3M0 22.5h7m2 0h1m1 0h4m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1M0 23.5h1m5 0h1m1 0h2m3 0h1m2 0h1m3 0h1m3 0h5M0 24.5h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h4m2 0h5m2 0h2M0 25.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h2m1 0h1m1 0h7M0 26.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h3m1 0h1M0 27.5h1m5 0h1m4 0h1m1 0h1m3 0h1m1 0h2m1 0h3m2 0h1M0 28.5h7m1 0h1m1 0h1m1 0h2m2 0h2m2 0h1m1 0h4m1 0h1"/></svg>
+<span>Tour 3D<br>do salão</span></div>
+      <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#3d0f12" d="M0 0.5h7m3 0h3m2 0h2m1 0h3m1 0h7M0 1.5h1m5 0h1m3 0h2m6 0h1m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h5m3 0h3m1 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h5m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m3 0h2m1 0h1m2 0h1M0 8.5h1m1 0h5m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h5M5 9.5h1m2 0h5m2 0h2m1 0h7m3 0h1M1 10.5h2m3 0h1m2 0h2m10 0h1m2 0h1M0 11.5h2m2 0h2m2 0h2m4 0h1m1 0h1m1 0h1m4 0h3m1 0h1M0 12.5h2m1 0h2m1 0h2m8 0h2m2 0h1m2 0h1m1 0h2M0 13.5h1m6 0h3m1 0h5m2 0h3m1 0h3m3 0h1M1 14.5h1m3 0h2m3 0h1m1 0h5m3 0h3m2 0h2M0 15.5h3m2 0h1m1 0h1m3 0h3m1 0h1m3 0h1m1 0h3m3 0h1M2 16.5h2m2 0h1m3 0h3m1 0h2m1 0h1m2 0h1m4 0h2M0 17.5h1m1 0h1m1 0h2m1 0h2m3 0h1m2 0h2m2 0h6m1 0h1m1 0h1M0 18.5h1m3 0h3m3 0h1m6 0h1m5 0h2m1 0h1M0 19.5h1m4 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1M0 20.5h1m1 0h2m1 0h3m1 0h2m1 0h1m4 0h8m1 0h3M8 21.5h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h5M0 22.5h7m3 0h1m2 0h5m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m4 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h5m1 0h1m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h1m6 0h2m1 0h1m3 0h2M0 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h2m1 0h8M0 27.5h1m5 0h1m5 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h1M0 28.5h7m1 0h1m5 0h4m1 0h1m1 0h4m1 0h1"/></svg>
+<span>Reserve<br>sua mesa</span></div>
+    </footer>
+  </div>
+  </body></html>

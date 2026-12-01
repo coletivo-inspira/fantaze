@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CalendarHeart, Music2, Shirt } from 'lucide-react';
+import { CalendarHeart, Music2, Shirt, Trophy } from 'lucide-react';
 import { useCurrentTheme } from '../hooks/useCurrentTheme';
 import { formatShortDate } from '../lib/format';
 import ThemeScope from '../components/ui/ThemeScope';
@@ -119,6 +119,22 @@ export default function MonthlyTheme() {
 
       {/* Cantinho da foto */}
       <PhotoSpot theme={theme} />
+
+      {/* Quiz da temporada */}
+      <section className="mx-auto max-w-5xl px-6 py-8 md:px-10">
+        <Reveal>
+          <div className="flex flex-col items-start gap-5 rounded-[2rem] bg-[var(--t-ink)] p-7 text-[var(--t-bg)] sm:flex-row sm:items-center sm:justify-between sm:p-9">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-[0.3em] text-[var(--t-gold)]">Quiz da temporada</span>
+              <h2 className="mt-2 text-3xl">Quanto você sabe sobre {theme.name}?</h2>
+              <p className="mt-2 max-w-lg text-[var(--t-bg)]/75">15 perguntas, pontos por acerto e rapidez. No salão, quem fizer mais pontos vence.</p>
+            </div>
+            <Button to="/quiz" variant="light" size="lg" icon={<Trophy size={18} />}>
+              Jogar o quiz
+            </Button>
+          </div>
+        </Reveal>
+      </section>
 
       {/* Jornada */}
       <section className="mx-auto max-w-5xl px-6 py-16 md:px-10">

@@ -17,7 +17,7 @@ Depois de qualquer mudança, rode `npx tsc -b && npx eslint . && npx vite build`
 
 ## Estrutura
 
-- `src/App.tsx`: rotas lazy dentro de `Layout`. Rotas: `/`, `/tema-do-mes` (exibida como "Em cartaz"), `/tour-3d`, `/cardapio`, `/proximos-temas`, `/reservas`, `/passaporte`, `/sobre`.
+- `src/App.tsx`: rotas lazy dentro de `Layout`. Rotas: `/`, `/tema-do-mes` (exibida como "Em cartaz"), `/tour-3d`, `/quiz`, `/cardapio`, `/proximos-temas`, `/reservas`, `/passaporte`, `/sobre`.
 - `src/pages/`, `src/components/{layout,ui,home,theme,menu,vote,reservation,passport}/`.
 - `src/data/`: conteúdo editável (`restaurant`, `themes`, `menu`, `upcoming`, `passport`).
 - `src/services/`: contrato (interface) + implementação local em localStorage para votos, reservas e passaporte. Para usar backend, crie outra implementação e troque o export no fim do arquivo.
@@ -60,6 +60,26 @@ Conteúdo temático do 3D (muda com o tema; tudo em `public/salao-3d/index.html`
 - **Quadros vivos**: 2 retratos animados em canvas na parede do fundo (x ±5), parada `quadros`. Personagens **próprios do Fantazê**: nunca desenhar personagens, rostos, brasões ou cenas reconhecíveis dos filmes/séries.
 - **Comida nos pratos** (instanciada por lugar, dentro de `drinks.<tema>`): bolo e macarons / coxa, purê e abóbora / hambúrguer com fritas / lámen.
 - No site: seção `components/theme/PhotoSpot.tsx` em "Em cartaz" (texto em `theme.photoSpot`, imagem `src/assets/cantinho/<id-do-tema>.jpg`, render do 3D; botão `/tour-3d?ponto=foto`). Ao criar um tema novo no site, preencher `photoSpot` e gerar a imagem.
+
+## Cardápio impresso
+
+`design/cardapio-impresso/`: `cardapio.html` (A4 frente e verso, abre no navegador e imprime com Ctrl+P), `cardapio-bridgerton.pdf` e `gerar-cardapio.cjs` (gera HTML + PDF a partir de `src/data/menu.ts`; usa puppeteer/@sparticuz/chromium e qrcode instalados em `/tmp/t` no ambiente do Claude). Fotos dos pratos vêm de `src/assets/pratos/<id>.jpg` (as mesmas do site); sem foto, mostra a ilustração do prato. QR codes: `/tour-3d` e a home. Fontes OFL em `fonts/`.
+
+## Passaporte impresso
+
+`design/passaporte-impresso/`: `gerar-passaporte.cjs` gera `passaporte.html` e `passaporte-fantaze.pdf` a partir de `src/data/passport.ts` (mesmas deps do cardápio). Folha A4 frente e verso (virar pela borda longa) = 2 passaportes A6: cortar na linha tracejada e dobrar ao meio. Capa bordô com nome branco + asa, contracapa com brindes e QR de `/passaporte`, miolo com dados do viajante e 6 círculos de carimbo. Página 3: cartela com 20 carimbos adesivos do tema em cartaz (desenho do `StampArt`).
+
+## Passe da Temporada (tag-convite)
+
+`design/convite-impresso/gerar-convite.cjs` gera `convite.html` e `passe-da-temporada.pdf`: tag 55×95 mm (9 por A4, frente e verso pela borda longa), frente com medalhão de flores e a asa, "Passe da Temporada · Um convite para o baile · Bridgerton"; verso com logo, "Venha e descubra" (sem oferta de brinde, decisão do grupo), campo de nome, QR da home e "em cartaz até". Furar no círculo e passar fita.
+
+## Adesivos
+
+`design/adesivos/gerar-adesivos.cjs` gera `adesivos.html` e `adesivos-fantaze.pdf`: cartela A4 com 18 adesivos estilo die-cut (borda branca + linha de corte cinza): asa, logo, "Eu atravessei o portal", "Diamante da Temporada", #fantaze, "Personagem principal", portal "Um novo mundo à mesa", macaron, xícara, "Bom apetite, viajante!", "Próxima parada: outro universo", "Mágico", "Em cartaz", "Aqui a fantasia é servida", carimbo Bridgerton, "Vote no próximo tema", "Vim, comi, viajei", leque. Só arte própria e grafismos da marca.
+
+## Quiz da temporada
+
+Rota `/quiz` (`pages/Quiz.tsx`, perguntas em `src/data/quiz.ts`, uma lista por `themeId`). Jogado ao vivo no salão: cada pessoa entra pelo QR, digita nome (e mesa opcional), responde 15 perguntas com 20 s cada; acerto = 100 + até 50 de bônus por rapidez. Progresso e resultado ficam no localStorage (`fantaze:quiz:<tema>`), sem ranking compartilhado (o site não tem backend): no fim, a pessoa mostra a tela de resultado e vence a maior pontuação. A tela final leva para `/proximos-temas#harry-potter` (o `VoteCard` tem `id` = id do candidato). Link no rodapé e bloco na página Em cartaz. Impresso: `design/quiz-impresso/gerar-quiz.cjs` → cartaz com QR + gabarito do apresentador.
 
 ## Passaporte
 
