@@ -77,6 +77,10 @@ Conteúdo temático do 3D (muda com o tema; tudo em `public/salao-3d/index.html`
 
 `design/adesivos/gerar-adesivos.cjs` gera `adesivos.html` e `adesivos-fantaze.pdf`: cartela A4 com 18 adesivos estilo die-cut (borda branca + linha de corte cinza): asa, logo, "Eu atravessei o portal", "Diamante da Temporada", #fantaze, "Personagem principal", portal "Um novo mundo à mesa", macaron, xícara, "Bom apetite, viajante!", "Próxima parada: outro universo", "Mágico", "Em cartaz", "Aqui a fantasia é servida", carimbo Bridgerton, "Vote no próximo tema", "Vim, comi, viajei", leque. Só arte própria e grafismos da marca.
 
+## Panfleto "Gazeta da Sociedade"
+
+`design/panfleto/gerar-panfleto.cjs` gera `panfleto.html`; o PDF final `gazeta-da-sociedade.pdf` junta pág. 1 (A4 retrato, cartaz) e pág. 2 (A4 paisagem, 2 panfletos A5) com `pdfunite /tmp/t/pf1.pdf /tmp/t/pf2.pdf`. Estilo jornal de fofocas da Regência em papel envelhecido, texto do grupo ("Meus queridos e estimados leitores..."). Título próprio ("Gazeta da Sociedade", assinatura "A Cronista da Temporada") e a asa no medalhão, sem o nome/cabeçalho nem a silhueta da coluna da série.
+
 ## Quiz da temporada
 
 Rota `/quiz` (`pages/Quiz.tsx`, perguntas em `src/data/quiz.ts`, uma lista por `themeId`). Jogado ao vivo no salão: cada pessoa entra pelo QR, digita nome (e mesa opcional), responde 15 perguntas com 20 s cada; acerto = 100 + até 50 de bônus por rapidez. Progresso e resultado ficam no localStorage (`fantaze:quiz:<tema>`), sem ranking compartilhado (o site não tem backend): no fim, a pessoa mostra a tela de resultado e vence a maior pontuação. A tela final leva para `/proximos-temas#harry-potter` (o `VoteCard` tem `id` = id do candidato). Link no rodapé e bloco na página Em cartaz. Impresso: `design/quiz-impresso/gerar-quiz.cjs` → cartaz com QR + gabarito do apresentador.
